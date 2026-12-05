@@ -1,0 +1,2 @@
+epoch,recorded_at_utc,slot,rpc_health,epoch_progress_pct,validators_active,validators_delinquent,delinquent_pct,total_stake_sol,delinquent_stake_sol,delinquent_stake_pct,stake_for_33_pct,stake_for_50_pct,stake_for_66_pct,top10_stake_pct,commission_zero,commission_above_10,commission_full,commission_median
+1106,2026-12-05T21:58:00+00:00,477936906,ok,33.54,637,37,5.4896,415777653.8251,341224.5075,0.082,18,39,75,24.7801,210,66,62,5

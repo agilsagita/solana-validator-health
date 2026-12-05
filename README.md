@@ -88,6 +88,31 @@ diambil tidak akan dikarang.
 - **Komisi** — `commission_zero`, `commission_above_10`, `commission_full`, `commission_median`
 - **Daftar** — `worst_delinquent` (5 terbesar), `full_commission_validators` (5 terbesar)
 
+## Deret waktu antar-epoch
+
+`archive_epoch.py` menambahkan satu baris per epoch ke `data/epochs.csv`, sehingga Anda bisa membandingkan
+kondisi jaringan dari waktu ke waktu alih-alih menebak dari satu snapshot.
+
+```bash
+python3 archive_epoch.py
+```
+
+```
+epoch 1106: baris baru ditambahkan
+total baris: 1
+```
+
+Sifatnya:
+
+- **Idempoten** — dijalankan dua kali dalam epoch yang sama, tidak menambah baris duplikat.
+- **Atomik** — ditulis lewat file sementara lalu `os.replace()`. Kalau RPC gagal, CSV tidak tersentuh.
+- **Gagal keras** — RPC mati atau DNS gagal menghasilkan exit 1 tanpa tulisan sebagian, jadi celah data
+  terlihat sebagai celah.
+
+Skema lengkap 19 kolom ada di [data/SCHEMA.md](data/SCHEMA.md): satuan tiap kolom dan field RPC asalnya.
+Arsip ini berjalan otomatis tiap jam di mesin saya, jadi `data/epochs.csv` di repo ini terus bertambah
+selama proyek hidup.
+
 ## Lisensi
 
 MIT — lihat [LICENSE](LICENSE).
