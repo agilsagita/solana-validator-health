@@ -17,18 +17,18 @@ sana menerima nol reward, tanpa peringatan. Alat ini menampilkannya sebagai daft
 ## Hasil nyata (mainnet, 5 Des 2026, epoch 1105)
 
 ```
-RPC ok · slot 477.680.353 · epoch 1105 (74,16% selesai)
+RPC ok · epoch 1105
 
-Validator aktif      : 639
-Delinquent           : 34 (5,052%)
-Total stake          : 420.103.658,44 SOL
-Stake delinquent     : 277.558,5784 SOL (0,066%)
+Validator aktif      : 638
+Delinquent           : 35 (5,20%)
+Total stake          : 419.957.338,93 SOL
+Stake delinquent     : 423.878,08 SOL
 
 Konsentrasi stake
   33% dikuasai       : 18 validator
   50% dikuasai       : 39 validator
   66% dikuasai       : 74 validator
-  share top-10       : 24,69%
+  share top-10       : 24,70%
 
 Komisi validator
   0%                 : 209
