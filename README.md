@@ -113,6 +113,14 @@ Skema lengkap 19 kolom ada di [data/SCHEMA.md](data/SCHEMA.md): satuan tiap kolo
 Arsip ini berjalan otomatis tiap jam di mesin saya, jadi `data/epochs.csv` di repo ini terus bertambah
 selama proyek hidup.
 
+## Dipakai di
+
+- **Artikel Medium (Bahasa Indonesia)** — *62 Validator Solana Memungut Komisi 100%. Delegatornya Dapat
+  Nol.* ([baca](https://medium.com/@agilbayusagita/62-validator-solana-memungut-komisi-100-delegatornya-dapat-nol-da845582d9a4))
+  — menjelaskan komisi validator dan konsentrasi stake memakai angka dari alat ini.
+
+Daftar lengkap konsumen dan integrasi ada di [INTEGRATIONS.md](INTEGRATIONS.md).
+
 ## Lisensi
 
 MIT — lihat [LICENSE](LICENSE).
