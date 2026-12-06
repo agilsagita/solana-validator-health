@@ -3,3 +3,5 @@ __pycache__/
 out.json
 out.html
 *.log
+dash.html
+snap.json

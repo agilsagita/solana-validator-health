@@ -1,56 +1,60 @@
 # solana-validator-health
 
-Monitor kesehatan validator Solana lewat **JSON-RPC publik** — tanpa API berbayar, tanpa backend, tanpa
-dependensi eksternal. Hanya Python standard library.
+Solana validator health from **public JSON-RPC** — no paid API, no backend, no external
+dependencies. Python standard library only.
 
-Satu perintah, jalan di laptop atau server mana pun.
+One command, runs on any laptop or server.
 
-## Kenapa alat ini ada
+## Why this exists
 
-Solana punya 639 validator aktif dan 420 juta SOL ter-stake, tapi tidak ada alat gratis berbahasa
-Indonesia yang menjawab: *validator mana yang delinquent, berapa stake yang mereka kuasai, dan seberapa
-terkonsentrasi jaringan hari ini?*
+Solana has 638 active validators and roughly 416 million SOL staked, but no free tool that
+answers three questions a delegator actually has: *which validators are delinquent, how
+much stake do they hold, and how concentrated is the network today?*
 
-Ada satu celah yang jarang ditampilkan UI mana pun: **validator yang memungut komisi 100%.** Delegator di
-sana menerima nol reward, tanpa peringatan. Alat ini menampilkannya sebagai daftar, bukan disembunyikan.
+There is one gap that per-validator dashboards do not surface as a number: **validators
+charging 100% commission.** Delegators there earn nothing, with no warning. This tool lists
+them explicitly instead of hiding them.
 
-## Hasil nyata (mainnet, 5 Des 2026, epoch 1105)
+## Real output (mainnet, 6 December 2026, epoch 1106)
 
 ```
-RPC ok · epoch 1105
+RPC ok · slot 478,052,065 · epoch 1106 (60.2% complete)
 
-Validator aktif      : 638
-Delinquent           : 35 (5,20%)
-Total stake          : 419.957.338,93 SOL
-Stake delinquent     : 423.878,08 SOL
+Active validators    : 638
+Delinquent           : 36 (5.3412%)
+Total stake          : 415,871,088.31 SOL
+Stake delinquent     : 247,790.0235 SOL (0.0595%)
 
-Konsentrasi stake
-  33% dikuasai       : 18 validator
-  50% dikuasai       : 39 validator
-  66% dikuasai       : 74 validator
-  share top-10       : 24,70%
+Stake concentration
+  controlling 33%    : 18 validators
+  controlling 50%    : 40 validators
+  controlling 66%    : 75 validators
+  top-10 share       : 24.7745%
 
-Komisi validator
+Validator commission
   0%                 : 209
   >10%               : 67
-  100% (delegator 0) : 63
-  median             : 5%
+  100% (0 delegators): 63
+  median             : 5.0%
 ```
 
-## Pakai
+Reproduce with `python3 validator_health.py`.
+
+## Usage
 
 ```bash
-python3 validator_health.py                       # ringkasan teks
-python3 validator_health.py --json out.json       # simpan JSON
-python3 validator_health.py --html out.html       # dasbor HTML statis
-python3 validator_health.py --rpc <URL>           # RPC lain (atau env SOLANA_RPC)
+python3 validator_health.py                       # text summary
+python3 validator_health.py --json out.json       # save JSON
+python3 validator_health.py --html out.html       # static HTML dashboard
+python3 validator_health.py --rpc <URL>           # alternate RPC (or env SOLANA_RPC)
 ```
 
-Kode keluar `0` bila sukses, `1` bila RPC gagal total. Tidak ada traceback ke pengguna.
+Exit code `0` on success, `1` when the RPC fails completely. No traceback is shown to the
+user.
 
-## Test
+## Tests
 
-Test offline, tanpa jaringan:
+Offline, no network required:
 
 ```bash
 PYTHONPATH=. python3 -m unittest discover -s tests -v
@@ -61,66 +65,39 @@ Ran 12 tests in 0.002s
 OK
 ```
 
-Yang diuji: perhitungan konsentrasi stake (distribusi merata, satu validator dominan, monotonisitas antar
-ambang, total nol), hitungan komisi, progres epoch, pengurutan delinquent, daftar kosong, dan render
-teks/HTML.
+Covered: stake concentration math (even distribution, one dominant validator, monotonicity
+across thresholds, zero total), commission counts, epoch progress, delinquent ordering,
+empty input, and text/HTML rendering.
 
-## Ketahanan yang sudah diuji
+## Failure behaviour (tested, not asserted)
 
-| Uji | Hasil |
+| Test | Result |
 |---|---|
-| RPC normal | exit 0, 24 metrik |
-| Host RPC tidak ada (DNS gagal) | `GAGAL: getHealth: gagal setelah 3 percobaan (...)`, exit **1** |
-| RPC hidup tapi path salah (HTTP 405) | `GAGAL: getHealth: HTTP 405`, exit **1** |
-| HTTP 429 (rate-limit) | backoff eksponensial 3 percobaan sebelum menyerah |
-| Override lewat `SOLANA_RPC` | jalan |
+| Normal RPC | exit 0, 24 metrics |
+| RPC host does not resolve | `GAGAL: getHealth: gagal setelah 3 percobaan (...)`, exit **1** |
+| RPC alive, wrong path (HTTP 405) | `GAGAL: getHealth: HTTP 405`, exit **1** |
+| HTTP 429 (rate limited) | exponential backoff, 3 attempts before giving up |
+| Override via `SOLANA_RPC` | works |
 
-Prinsipnya: **gagal terang-terangan, bukan diam-diam menghasilkan angka salah.** Metrik yang tidak bisa
-diambil tidak akan dikarang.
+The principle: **fail loudly rather than quietly produce a wrong number.** A metric that
+cannot be fetched is never invented.
 
-## Metrik yang dihasilkan (24)
+## Metrics produced (24)
 
-- **Identitas & status** — `generated_at`, `rpc_health`, `slot`, `epoch`, `block_height`, `slot_index`,
-  `slots_in_epoch`, `epoch_progress_pct`
-- **Validator** — `validators_active`, `validators_delinquent`, `delinquent_pct`
-- **Stake** — `total_stake_sol`, `delinquent_stake_sol`, `delinquent_stake_pct`, `stake_for_33_pct`,
-  `stake_for_50_pct`, `stake_for_66_pct`, `top10_stake_pct`
-- **Komisi** — `commission_zero`, `commission_above_10`, `commission_full`, `commission_median`
-- **Daftar** — `worst_delinquent` (5 terbesar), `full_commission_validators` (5 terbesar)
+- **Identity & status** — `generated_at`, `rpc_health`, `slot`, `epoch`, `block_height`,
+  `slot_index`, `slots_in_epoch`, `epoch_progress_pct`
+- **Validators** — `validators_active`, `validators_delinquent`, `delinquent_pct`,
+  `delinquent_stake_sol`, `delinquent_stake_pct`
+- **Concentration** — `total_stake_sol`, `stake_for_33_pct`, `stake_for_50_pct`,
+  `stake_for_66_pct`, `top10_stake_pct`
+- **Commission** — `commission_zero`, `commission_above_10`, `commission_full`,
+  `commission_median`, `full_commission_validators`
+- **Findings** — `worst_delinquent` (address, stake, commission)
 
-## Deret waktu antar-epoch
+## License
 
-`archive_epoch.py` menambahkan satu baris per epoch ke `data/epochs.csv`, sehingga Anda bisa membandingkan
-kondisi jaringan dari waktu ke waktu alih-alih menebak dari satu snapshot.
+MIT — see [LICENSE](LICENSE).
 
-```bash
-python3 archive_epoch.py
-```
+## Bahasa Indonesia
 
-```
-epoch 1106: baris baru ditambahkan
-total baris: 1
-```
-
-Sifatnya:
-
-- **Idempoten** — dijalankan dua kali dalam epoch yang sama, tidak menambah baris duplikat.
-- **Atomik** — ditulis lewat file sementara lalu `os.replace()`. Kalau RPC gagal, CSV tidak tersentuh.
-- **Gagal keras** — RPC mati atau DNS gagal menghasilkan exit 1 tanpa tulisan sebagian, jadi celah data
-  terlihat sebagai celah.
-
-Skema lengkap 19 kolom ada di [data/SCHEMA.md](data/SCHEMA.md): satuan tiap kolom dan field RPC asalnya.
-Arsip ini berjalan otomatis tiap jam di mesin saya, jadi `data/epochs.csv` di repo ini terus bertambah
-selama proyek hidup.
-
-## Dipakai di
-
-- **Artikel Medium (Bahasa Indonesia)** — *62 Validator Solana Memungut Komisi 100%. Delegatornya Dapat
-  Nol.* ([baca](https://medium.com/@agilbayusagita/62-validator-solana-memungut-komisi-100-delegatornya-dapat-nol-da845582d9a4))
-  — menjelaskan komisi validator dan konsentrasi stake memakai angka dari alat ini.
-
-Daftar lengkap konsumen dan integrasi ada di [INTEGRATIONS.md](INTEGRATIONS.md).
-
-## Lisensi
-
-MIT — lihat [LICENSE](LICENSE).
+Dokumentasi lengkap dalam Bahasa Indonesia ada di [README.id.md](README.id.md).
