@@ -120,7 +120,7 @@ This runs hourly on my machine, so `data/epochs.csv` keeps growing for as long a
 
 ![tests](https://github.com/agilsagita/solana-validator-health/actions/workflows/tests.yml/badge.svg)
 
-Two jobs run in GitHub Actions: unit tests on Python 3.9 / 3.11 / 3.13 (offline, no network) and one live
+Two jobs run in GitHub Actions: unit tests on Python 3.11 / 3.12 / 3.13 (offline, no network) and one live
 smoke test against the public RPC daily. The second job is `continue-on-error` on purpose — a public RPC
 being down is a network condition, not a code failure.
 
