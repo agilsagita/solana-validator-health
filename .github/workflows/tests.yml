@@ -1,0 +1,73 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # Bukti berkala bahwa alat ini masih berjalan terhadap RPC publik yang hidup.
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  unit:
+    name: unit tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Confirm no third-party imports are required
+        run: |
+          python - <<'EOF'
+          import ast, pathlib, sys
+          stdlib = set(sys.stdlib_module_names)
+          offenders = []
+          for path in pathlib.Path('.').rglob('*.py'):
+              if '.git' in path.parts:
+                  continue
+              tree = ast.parse(path.read_text())
+              for node in ast.walk(tree):
+                  mods = []
+                  if isinstance(node, ast.Import):
+                      mods = [a.name.split('.')[0] for a in node.names]
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      mods = [node.module.split('.')[0]]
+                  for m in mods:
+                      if m not in stdlib and m not in {'validator_health', 'tests'}:
+                          offenders.append(f'{path}: {m}')
+          if offenders:
+              print('Third-party import found:', *offenders, sep='\n  ')
+              sys.exit(1)
+          print('OK: stdlib only')
+          EOF
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  live:
+    name: live smoke test (mainnet RPC)
+    runs-on: ubuntu-latest
+    # RPC publik bisa lambat atau membatasi laju; jangan gagalkan build karenanya.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch one real snapshot
+        run: |
+          python validator_health.py --json /tmp/live.json
+          python - <<'EOF'
+          import json
+          m = json.load(open('/tmp/live.json'))
+          assert m['validators_active'] > 100, m['validators_active']
+          assert 0 <= m['delinquent_pct'] <= 100
+          assert m['commission_full'] >= 0
+          print('live OK: epoch', m['epoch'], '| active', m['validators_active'],
+                '| delinquent', m['validators_delinquent'], '| full commission', m['commission_full'])
+          EOF

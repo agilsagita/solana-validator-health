@@ -94,6 +94,47 @@ cannot be fetched is never invented.
   `commission_median`, `full_commission_validators`
 - **Findings** — `worst_delinquent` (address, stake, commission)
 
+## Cross-epoch time series
+
+`archive_epoch.py` appends one row per Solana epoch to `data/epochs.csv`, so the tool reports how the
+network *changed* instead of only what it looks like right now.
+
+```bash
+python3 archive_epoch.py
+```
+
+```
+epoch 1106: baris baru ditambahkan
+total baris: 1
+```
+
+- **Idempotent** — running it twice inside the same epoch updates that row instead of duplicating it.
+- **Atomic** — written to a temp file, then `os.replace()`. A crash never leaves a half-written CSV.
+- **Fail-loud** — a dead RPC or failed DNS exits 1 with no partial write, so a gap in the data shows up
+  as a gap instead of as an invented number.
+
+The schema (19 columns, units, and the RPC field each one comes from) is in [data/SCHEMA.md](data/SCHEMA.md).
+This runs hourly on my machine, so `data/epochs.csv` keeps growing for as long as the project lives.
+
+## Build status
+
+![tests](https://github.com/agilsagita/solana-validator-health/actions/workflows/tests.yml/badge.svg)
+
+Two jobs run in GitHub Actions: unit tests on Python 3.9 / 3.11 / 3.13 (offline, no network) and one live
+smoke test against the public RPC daily. The second job is `continue-on-error` on purpose — a public RPC
+being down is a network condition, not a code failure.
+
+CI also enforces the "stdlib only" claim mechanically: any non-stdlib `import` fails the build, so this
+claim cannot quietly go stale.
+
+## Used in
+
+- **Medium article (Indonesian)** — *62 Validator Solana Memungut Komisi 100%. Delegatornya Dapat Nol.*
+  ([read](https://medium.com/@agilbayusagita/62-validator-solana-memungut-komisi-100-delegatornya-dapat-nol-da845582d9a4))
+  — explains validator commission and stake concentration using the figures from this tool.
+
+The full list of consumers and third-party integrations is in [INTEGRATIONS.md](INTEGRATIONS.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
