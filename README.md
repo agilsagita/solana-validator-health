@@ -116,6 +116,20 @@ total baris: 1
 The schema (19 columns, units, and the RPC field each one comes from) is in [data/SCHEMA.md](data/SCHEMA.md).
 This runs hourly on my machine, so `data/epochs.csv` keeps growing for as long as the project lives.
 
+### Read `epoch_progress_pct` before comparing epochs
+
+A row is a snapshot taken at a moment *inside* an epoch, not a summary of the whole epoch. Delinquency is
+highest early in an epoch, because a validator that missed its leader slots has not voted yet — it is not
+necessarily broken, just not caught up. Comparing a row from `epoch_progress_pct = 7.7%` against one from
+`99.9%` measures the epoch clock, not the network.
+
+On 6–12 December 2026 the archive shows delinquents going 35 → 45. That is almost entirely this artefact:
+the last row was captured at 7.7% of epoch 1112, while every earlier row was captured above 96%. Measured
+back-to-back at the *same* epoch phase, the figure moved by roughly one validator.
+
+Anyone publishing a "the network is degrading" claim from this CSV without checking that column is
+publishing a bug in their own analysis. That includes me — I nearly did.
+
 ## Build status
 
 ![tests](https://github.com/agilsagita/solana-validator-health/actions/workflows/tests.yml/badge.svg)

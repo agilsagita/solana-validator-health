@@ -35,6 +35,18 @@ Satu baris per epoch Solana. Ditulis oleh `archive_epoch.py`.
 | 18 | `commission_full` | int | validator | jumlah validator komisi 100% |
 | 19 | `commission_median` | float | persen | median komisi seluruh validator aktif |
 
+## Peringatan: jangan bandingkan lintas-epoch tanpa melihat `epoch_progress_pct`
+
+Satu baris adalah potret pada satu titik **di dalam** sebuah epoch, bukan ringkasan epoch itu.
+
+Angka delinquent paling tinggi di awal epoch, karena validator yang melewatkan slot kepemimpinannya belum
+memutuskan vote — belum tentu rusak, hanya belum mengejar. Membandingkan baris pada `epoch_progress_pct`
+7% dengan baris pada 99% mengukur jam epoch, bukan kesehatan jaringan.
+
+Contoh nyata dari arsip ini (6–12 Des 2026): delinquent tercatat naik 35 → 45. Hampir seluruhnya artefak —
+baris terakhir diambil pada 7,7% epoch 1112, sedangkan semua baris sebelumnya di atas 96%. Diukur pada fase
+epoch yang sama, angkanya bergerak sekitar satu validator.
+
 ## Catatan pembulatan
 
 - Stake dibulatkan 4 desimal SOL. Presisi ini cukup untuk agregat ratusan juta SOL tanpa memotong stake
